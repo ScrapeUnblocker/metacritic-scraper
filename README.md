@@ -1,7 +1,7 @@
 # Metacritic Scraper
 
 [![CI](https://github.com/ScrapeUnblocker/metacritic-scraper/actions/workflows/ci.yml/badge.svg)](https://github.com/ScrapeUnblocker/metacritic-scraper/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Powered by ScrapeUnblocker](https://img.shields.io/badge/powered%20by-ScrapeUnblocker-ff6a00)](https://scrapeunblocker.com/?utm_source=github&utm_medium=integration&utm_campaign=example-repos)
 
@@ -16,7 +16,7 @@ Metacritic is the reference for review scores across games, film and TV, which m
 ## Features
 
 - **Browse charts** for games, movies and TV shows: best by Metascore, best by user score, or newest, with Metacritic's filters: 24 game platforms (`ps5`, `xbox-series-x`, `nintendo-switch-2`, `pc`, ...), 20 streaming services (`netflix`, `prime-video`, `disney-plus`, `hbo-max`, ...), game and film/TV genres, a release year or year range. Multiple pages, de-duplicated, with `--min-metascore` / `--min-user-score` floors.
-- **Filter check**: every value is validated before a request is spent, and the results are checked against the filter (a title on another platform means Metacritic ignored it) so you get a warning instead of a silently unfiltered list.
+- **Filter check**: every value is validated before a request is spent, and the results are checked against the filter (a title that is not on the requested platform means Metacritic ignored it) so you get a warning instead of a silently unfiltered list.
 - **Per title in a chart**: rank, title, URL, release date, year, content rating, Metascore with critic review count and positive / mixed / negative counts, sentiment ("Universal acclaim", ...), user score, the critics-vs-users **score gap**, platforms or streaming services, genres, description, runtime (movies), season (TV) and poster image.
 - **Title pages** for games, movies, TV shows and single TV seasons: Metascore and user score with their full breakdowns, user rating and review counts, Must-Play badge, every platform's own Metascore and review slug, developers, publishers, franchises, player stats (play time, difficulty, completion, player rating distribution), where to buy with prices and discounts; for movies and TV: runtime, tagline, cast with roles, crew, production companies, awards, keywords, IMDb id, networks, seasons with their scores, episodes, and where to stream, rent or buy (direct store links).
 - **Reviews** past what the page shows: critic reviews (score, publication, author, date, quote, link) and user reviews (score, author, date, text, spoiler flag), filtered by sentiment, sorted by score, date or publication, per game platform or TV season, as many as you ask for.
@@ -32,7 +32,7 @@ cd metacritic-scraper
 pip install .
 ```
 
-Python 3.9 or newer. The only runtime dependency is the official [`scrapeunblocker`](https://pypi.org/project/scrapeunblocker/) SDK.
+Python 3.11 or newer. The only runtime dependency is the official [`scrapeunblocker`](https://pypi.org/project/scrapeunblocker/) SDK.
 
 Get an API key at [scrapeunblocker.com](https://scrapeunblocker.com/?utm_source=github&utm_medium=integration&utm_campaign=example-repos) and put it in the environment (or copy `.env.example` to `.env` and load it your usual way):
 
@@ -88,7 +88,7 @@ Filter values:
 | `--genre` | Games: `Action`, `Action RPG`, `RPG`, `Platformer`, `Roguelike`, `First-Person Shooter` (`fps`), `Strategy`, ... Movies and TV: `Drama`, `Comedy`, `Documentary`, `Sci-Fi`, `Horror`, ... Run `metacritic-scraper filters <media> --name genre` for the full lists |
 | `--sort` | `metascore` (default), `userscore`, `newest` |
 
-Common options: `-f json|jsonl|csv|table` (default: from the `-o` extension, else JSON), `-o FILE`, `--country` (proxy country, default `us`), `--retries`, `-v`. Run `metacritic-scraper <command> -h` for details.
+Common options: `-f json|jsonl|csv|table` (default: from the `-o` extension, else JSON), `-o FILE`; before the command name: `--country` (proxy country, default `us`), `--retries`, `-v` (`metacritic-scraper --retries 1 browse game ...`). Run `metacritic-scraper <command> -h` for details.
 
 ### Example output
 
@@ -96,15 +96,15 @@ Common options: `-f json|jsonl|csv|table` (default: from the `-o` extension, els
 $ metacritic-scraper browse game --platform ps5 --year 2025 -n 8 -f table
 https://www.metacritic.com/browse/game/all/all/2025/metascore/?platform=ps5
 235 titles; 8 collected from 1 page(s)
-rank  title                               year  metascore  critic_review_count  user_score  score_gap  platforms      genres
-1     Clair Obscur: Expedition 33         2025  92         86                   9.4         -2         PlayStation 5  JRPG
-2     Hollow Knight: Silksong             2025  92         21                   8.6         6          PlayStation 5  Metroidvania
-3     Forza Horizon 5                     2025  92         31                   6.7         25         PlayStation 5  Auto Racing Sim
-4     Split Fiction                       2025  91         116                  8.6         5          PlayStation 5  Linear Action Adventure
-5     Citizen Sleeper 2: Starward Vector  2025  90         10                                          PlayStation 5  Western RPG
-6     Sektori                             2025  89         8                    6.9         20         PlayStation 5  Top-Down Shoot-'Em-Up
-7     Death Stranding 2: On The Beach     2025  89         153                  8.7         2          PlayStation 5  Open-World Action
-8     Dispatch                            2025  89         31                   9           -1         PlayStation 5  Adventure
+rank  title                               year  metascore  critic_review_count  user_score  score_gap  platforms                                 genres
+1     Clair Obscur: Expedition 33         2025  92         86                   9.4         -2         PlayStation 5 | Xbox Series X | PC        JRPG
+2     Hollow Knight: Silksong             2025  92         21                   8.6         6          PlayStation 5 | PC | Nintendo Switch | ~  Metroidvania
+3     Forza Horizon 5                     2025  92         31                   6.8         24         PlayStation 5 | Xbox Series X | PC | Xb~  Auto Racing Sim
+4     Split Fiction                       2025  91         116                  8.6         5          PlayStation 5 | PC | Xbox Series X | Ni~  Linear Action Adventure
+5     Citizen Sleeper 2: Starward Vector  2025  90         10                                          PlayStation 5 | PC | Xbox Series X | Ni~  Western RPG
+6     Sektori                             2025  89         8                    7           19         PlayStation 5 | Nintendo Switch 2 | PC ~  Top-Down Shoot-'Em-Up
+7     Death Stranding 2: On The Beach     2025  89         153                  8.7         2          PlayStation 5 | PC                        Open-World Action
+8     Dispatch                            2025  89         31                   9           -1         PlayStation 5 | PC | Nintendo Switch | ~  Adventure
 ```
 
 `metacritic-scraper title elden-ring` (shortened: a selection of fields and list entries):
